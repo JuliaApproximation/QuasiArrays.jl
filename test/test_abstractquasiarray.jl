@@ -151,8 +151,7 @@ Base.getindex(A::SpecialisedIndexing, x::Float64, jr::AbstractVector{Int}) = (@b
         @test A[1.0, 1:2] == fill(-1.0, 2)
         # the point 1 is converted to 1.0, after which the specialised method is used
         @test @inferred(A[1, 1:2]) == A[1, [1,2]] == fill(-1.0, 2)
-        # Colon is not a point, so it is not converted before calling getindex again
-        @test @inferred(A[0.5, :]) == @inferred(A[1, :]) .- 0.5 == [1.5, 2.5, 3.5]
+        @test @inferred(A[0.5, :]) == A[0.5,1:3] == fill(-1,3)
         @test_throws BoundsError A[2, 1]
         @test_throws BoundsError A[1, 1:4]
         @test_throws BoundsError A[2, 1:2]
