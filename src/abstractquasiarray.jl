@@ -369,8 +369,19 @@ getindex(A::AbstractQuasiArray, I...) = _getindex(indextype(A), A, I)
 function _getindex(::Type{IND}, A::AbstractQuasiArray, I) where IND
     @_propagate_inbounds_meta
     error_if_canonical_getindex(IndexStyle(A), A, I)
-    _getindex(IND, IndexStyle(A), A, to_indices(A, I))
+    _getindex_convertedpoints(IND, A, I, to_indices(A, I))
 end
+
+# If converting the indices changed the type of a point (eg, a Tuple to an SVector, or an Int to a Float64),
+# we call getindex again with the converted points so that methods for their types are used, eg, a method
+# for a point and a range. Other indices, such as Colon or arrays, are left as they are, so the
+# second call does not convert any points and falls back to the generic implementation.
+# Scalar indexing (the converted indices are of the index type) already calls getindex again
+# after checking bounds.
+_getindex_convertedpoints(::Type{IND}, A::AbstractQuasiArray, ::K, J::K) where {IND,K} = (@_propagate_inbounds_meta; _getindex(IND, IndexStyle(A), A, J))
+_getindex_convertedpoints(::Type{IND}, A::AbstractQuasiArray, I, J::IND) where IND = (@_propagate_inbounds_meta; _getindex(IND, IndexStyle(A), A, J))
+_getindex_convertedpoints(::Type{IND}, A::AbstractQuasiArray, I, J) where IND = (@_propagate_inbounds_meta; getindex(A, J...))
+
 function unsafe_getindex(A::AbstractQuasiArray, I...)
     @_inline_meta
     @inbounds r = getindex(A, I...)
