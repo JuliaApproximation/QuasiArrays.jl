@@ -206,8 +206,8 @@ eachindex(::IndexLinear, A::AbstractQuasiVector) = (@_inline_meta; axes1(A))
 function eachindex(::IndexLinear, A::AbstractQuasiArray, B::AbstractQuasiArray...)
     @_inline_meta
     indsA = eachindex(IndexLinear(), A)
-    _all_match_first(X->eachindex(IndexLinear(), X), indsA, B...) ||
-        throw_eachindex_mismatch(IndexLinear(), A, B...)
+    all(X -> eachindex(IndexLinear(), X) == indsA, B) ||
+        throw(DimensionMismatch("linear indices must match"))
     indsA
 end
 

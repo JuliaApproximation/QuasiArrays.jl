@@ -1,6 +1,17 @@
 using QuasiArrays, Base64, Test
 
 @testset "QuasiSubArray" begin
+    @testset "View storage and scalar access" begin
+        A = QuasiMatrix([1 2; 3 4], [-0.5, 1.5], [3, 4])
+        V = view(A, :, :)
+        @test V isa SubQuasiArray
+        @test parentindices(A) == (Base.OneTo(2), Base.OneTo(2))
+        @test similar(V, Float32, (3, 2)) isa Matrix{Float32}
+        @test Base.mightalias(V, A)
+        @test (@views A[1.5, 4]) == 4
+        @test (@views A[:, 3])[-0.5] == 1
+    end
+
     @testset "basics" begin
         A = QuasiArray(reshape(1:60, 5,4,3), (range(0;stop=1,length=5), Base.OneTo(4), [2,3,6]))
         sA = view(A, 0.25:0.25, 1:4, :)

@@ -52,14 +52,6 @@ const MulQuasiMatrix{T, Args<:Tuple} = MulQuasiArray{T, 2, Args}
 const Vec = MulQuasiVector
 
 
-_ApplyArray(F, factors...) = ApplyQuasiArray(F, factors...)
-_ApplyArray(F, factors::AbstractArray...) = ApplyArray(F, factors...)
-
-MulQuasiOrArray = Union{MulArray,MulQuasiArray}
-
-_factors(M::MulQuasiOrArray) = M.args
-_factors(M) = (M,)
-
 @inline _flatten(A::MulQuasiArray, B...) = _flatten(Applied(A), B...)
 @inline flatten(A::MulQuasiArray) = ApplyQuasiArray(flatten(Applied(A)))
 @inline flatten(A::SubQuasiArray{<:Any,2,<:MulQuasiArray}) = materialize(flatten(Applied(A)))
@@ -127,10 +119,6 @@ _rmul_scal_reduce(x::Number, Z, Y...) = (_rmul_scal_reduce(x, Y...)..., Z)
 _ldiv_scal_reduce(x::Number, A) = (x \ A,)
 _ldiv_scal_reduce(x::Number, A::AbstractArray, B...) = (x \ A, B...)
 _ldiv_scal_reduce(x::Number, A, B...) = (A, _ldiv_scal_reduce(x, B...)...)
-
-_rdiv_scal_reduce(x::Number, Z) = (Z / x,)
-_rdiv_scal_reduce(x::Number, Z::AbstractArray, Y...) = (Y..., Z/x)
-_rdiv_scal_reduce(x::Number, Z, Y...) = (_rdiv_scal_reduce(x, Y...)..., Z)
 
 _neg_reduce(A) = (-A,)
 _neg_reduce(A::AbstractArray, B...) = (-A, B...)

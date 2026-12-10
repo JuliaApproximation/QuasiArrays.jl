@@ -119,14 +119,17 @@ _inclusion(d) = Inclusion(d)
 axes(A::QuasiArray) = map(_inclusion,A.axes)
 parent(A::QuasiArray) = A.parent
 
+# Stored axes can themselves have offset indices, unlike the parent array.
+@inline _axis_position(axis, i) = findfirst(isequal(i), axis) - firstindex(axis) + 1
+
 @propagate_inbounds @inline function _getindex(::Type{IND}, A::QuasiArray, I::IND) where IND
     @boundscheck checkbounds(A, I...)
-    A.parent[findfirst.(isequal.(I), A.axes)...]
+    A.parent[map(_axis_position, A.axes, I)...]
 end
 
 @propagate_inbounds @inline function _setindex!(::Type{IND}, A::QuasiArray, v, I::IND) where IND
     @boundscheck checkbounds(A, I...)
-    @inbounds A.parent[findfirst.(isequal.(I), A.axes)...] = v
+    @inbounds A.parent[map(_axis_position, A.axes, I)...] = v
     A
 end
 

@@ -74,4 +74,16 @@ end
     blocks = QuasiDiagonal(QuasiVector([ones(2, 1), ones(1, 3)], [1, 3]))
     @test blocks[1, 3] == zeros(2, 3)
     @test blocks[3, 1] == zeros(1, 1)
+
+    @test size(D) == (3, 3)
+    @test QuasiDiagonal{Float64}(D) === D
+    @test convert(QuasiDiagonal{Float64}, D) === D
+    @test transpose(D) === D
+    @test parent(-D) == -d
+    @test parent(D + D) == 2d
+    @test iszero(D - D)
+    @test parent(D / 2) == d / 2
+    @test parent(exp(D)) ≈ exp.(d)
+    @test parent(transpose(blocks))[1] == transpose(parent(blocks)[1])
+    @test parent(adjoint(blocks))[3] == adjoint(parent(blocks)[3])
 end

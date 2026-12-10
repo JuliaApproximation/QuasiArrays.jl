@@ -19,6 +19,27 @@ using QuasiArrays, Test
     @test_broken minimum(A; dims=1) ≈ QuasiArray(minimum(A.parent; dims=1), (1:1, 1:0.5:2))
     @test_broken minimum(A; dims=2) ≈ QuasiArray(minimum(A.parent; dims=2), (0:0.5:0.5, 1:1))
 
+    @testset "Counts and initialized reductions" begin
+        values = [1 3 4; 0 2 -1]
+        A = QuasiMatrix(values, [0.25, 1.5], 3:5)
+        flags = A .> 0
+        @test count(flags) == 4
+        @test any(flags; dims=1) == QuasiMatrix(any(values .> 0; dims=1), Base.OneTo(1), 3:5)
+        for d in (1, 2)
+            hits = count(>(0), A; dims=d, init=2)
+            @test parent(hits) == count(>(0), values; dims=d, init=2)
+            @test axes(hits, 3 - d) == axes(A, 3 - d)
+            @test Base.count!(>(0), hits, A) === hits
+            @test parent(hits) == count(>(0), values; dims=d)
+            @test Base.count!(hits, flags; init=false) === hits
+            @test parent(hits) == 2 .* count(>(0), values; dims=d)
+            @test parent(mapreduce(identity, +, A; dims=d, init=5)) ==
+                  mapreduce(identity, +, values; dims=d, init=5)
+        end
+        @test mapreduce(*, +, A, A) == sum(abs2, values)
+        @test sum(A; dims=3) == A
+    end
+
     @testset "minimum/maximum/extrema" begin
         v = QuasiVector([1,0,2,3,0], 0:0.5:2)
         @test minimum(v) == 0

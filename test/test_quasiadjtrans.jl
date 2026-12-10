@@ -10,6 +10,22 @@ using StaticArrays: SMatrix
 
 
 @testset "QuasiAdjoint/Transpose" begin
+    @testset "Wrapped rows and right division" begin
+        labels = [-0.5, 1.5]
+        v = QuasiVector([1 + 2im, 3 - 4im], labels)
+        A = QuasiMatrix([2.0 0; 0 4.0], labels, labels)
+        for wrap in (adjoint, transpose)
+            row = wrap(v)
+            @test vec(row) === v
+            @test Array(-row) == -wrap(parent(v))
+            @test Array(row / A) ≈ wrap(parent(v)) / parent(A)
+            @test_throws MethodError row * row
+        end
+        @test adjoint(transpose(real(v))) == real(v)
+        @test Array(adjoint(v) / transpose(A)) ≈ adjoint(parent(v)) / transpose(parent(A))
+        @test Array(transpose(v) / adjoint(A)) ≈ transpose(parent(v)) / adjoint(parent(A))
+    end
+
     @testset "Adjoint and Transpose inner constructor basics" begin
         intvec, intmat = QuasiVector([1, 2],0:0.5:0.5), QuasiArray([1 2; 3 4],(0:0.5:0.5,0:0.5:0.5))
         # Adjoint/Transpose inner constructor basic functionality, concrete scalar eltype
