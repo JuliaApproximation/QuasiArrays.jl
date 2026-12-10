@@ -3,7 +3,8 @@
 
 using QuasiArrays, Test, Base64, LinearAlgebra
 using QuasiArrays: MemoryLayout
-using LazyArrays: BroadcastLayout
+using LazyArrays: BroadcastLayout, ApplyArray
+using FillArrays: Zeros
 
 
 
@@ -271,5 +272,29 @@ using LazyArrays: BroadcastLayout
         @test transpose(BroadcastQuasiArray(exp, x))[1,0.5:0.5] == [exp(2)]
         @test exp.(axes(x,1)') isa BroadcastQuasiArray
         @test exp.(transpose(axes(x,1))) isa BroadcastQuasiArray
+    end
+
+    @testset "* with views sends through mul" begin
+        A = QuasiArray(randn(3,4), ([0,0.5,1.0], Base.OneTo(4)))
+        L = ApplyArray(*, randn(4,4), randn(4,4)) # a LayoutMatrix
+        for At in (A', transpose(A))
+            v = view(At, :, 0.5) # a row of A
+            M = view(At, :, [0,1.0])
+            ṽ, M̃ = Vector(v), Matrix(M)
+            for a in (randn(3,4), L, L', view(L', 1:3, :), Diagonal(ṽ), UpperTriangular(randn(4,4)), ṽ', transpose(ṽ))
+                for b in (v, M)
+                    @test which(*, typeof.((a, b))).module == QuasiArrays
+                    @test a * b ≈ a * Array(b)
+                end
+            end
+            for b in (randn(2), randn(2,3), M', ApplyArray(*, randn(2,2), randn(2,2)), Diagonal(randn(2)), UpperTriangular(randn(2,2)))
+                @test which(*, typeof.((M, b))).module == QuasiArrays
+                @test M * b ≈ M̃ * b
+            end
+            @test Zeros(3,4) * v ≡ Zeros(3)
+            @test Zeros(3,4) * M ≡ Zeros(3,2)
+            @test M * Zeros(2) ≡ Zeros(4)
+            @test Zeros(4)' * M ≡ Zeros(2)'
+        end
     end
 end

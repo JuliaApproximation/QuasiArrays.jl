@@ -196,6 +196,58 @@ end
 (*)(u::QuasiAdjointAbsVec,   v::QuasiTransposeAbsVec{<:Any,<:QuasiAdjointAbsVec}) =
     sum(uu*vv for (uu, vv) in zip(u, v))
 
+# Views of QuasiAdjoint/QuasiTranspose of quasi-matrices, e.g. rows of quasi-matrices, are arrays.
+# Send * through mul. Otherwise LinearAlgebra's generic * allocates the result with similar
+# before calling mul!, which never finishes for infinite arrays.
+const SubAdjOrTransQuasiVector{T} = SubArray{T,1,<:AdjOrTransAbsMat}
+const SubAdjOrTransQuasiMatrix{T} = SubArray{T,2,<:AdjOrTransAbsMat}
+
+*(A::AbstractMatrix, B::SubAdjOrTransQuasiVector) = mul(A, B)
+*(A::AbstractMatrix, B::SubAdjOrTransQuasiMatrix) = mul(A, B)
+*(A::SubAdjOrTransQuasiMatrix, B::AbstractVector) = mul(A, B)
+*(A::SubAdjOrTransQuasiMatrix, B::AbstractMatrix) = mul(A, B)
+*(A::SubAdjOrTransQuasiMatrix, B::SubAdjOrTransQuasiVector) = mul(A, B)
+*(A::SubAdjOrTransQuasiMatrix, B::SubAdjOrTransQuasiMatrix) = mul(A, B)
+
+# disambiguation with ArrayLayouts, LinearAlgebra, FillArrays and StaticArrays
+for Typ in (:LayoutMatrix, :(Adjoint{<:Any,<:LayoutMatrix}), :(Transpose{<:Any,<:LayoutMatrix}),
+            :(Symmetric{<:Any,<:LayoutMatrix}), :(Hermitian{<:Any,<:LayoutMatrix}),
+            :(SubArray{<:Any,2,<:LinearAlgebra.AdjOrTrans{<:Any,<:LayoutMatrix}}), :(Diagonal{<:Any,<:LayoutVector}))
+    @eval begin
+        *(A::$Typ, B::SubAdjOrTransQuasiVector) = mul(A, B)
+        *(A::$Typ, B::SubAdjOrTransQuasiMatrix) = mul(A, B)
+        *(A::SubAdjOrTransQuasiMatrix, B::$Typ) = mul(A, B)
+    end
+end
+*(A::SubAdjOrTransQuasiMatrix, B::LayoutVector) = mul(A, B)
+for Typ in (:Diagonal, :(LinearAlgebra.AbstractTriangular), :(FillArrays.AbstractFill{<:Any,2}), :(StaticArrays.StaticMatrix))
+    @eval *(A::$Typ, B::SubAdjOrTransQuasiVector) = mul(A, B)
+end
+
+*(A::FillArrays.AbstractZeros{<:Any,2}, B::SubAdjOrTransQuasiVector) = FillArrays.mult_zeros(A, B)
+*(A::FillArrays.AbstractZeros{<:Any,2}, B::SubAdjOrTransQuasiMatrix) = FillArrays.mult_zeros(A, B)
+*(A::SubAdjOrTransQuasiMatrix, B::FillArrays.AbstractZeros{<:Any,1}) = FillArrays.mult_zeros(A, B)
+*(A::SubAdjOrTransQuasiMatrix, B::FillArrays.AbstractZeros{<:Any,2}) = FillArrays.mult_zeros(A, B)
+*(A::SubAdjOrTransQuasiMatrix, B::LinearAlgebra.AdjOrTrans{<:Any,<:FillArrays.AbstractZeros{<:Any,1}}) = A * permutedims(parent(B))
+*(A::LinearAlgebra.AdjointAbsVec{<:Any,<:FillArrays.AbstractZeros{<:Any,1}}, B::SubAdjOrTransQuasiMatrix) = (B' * A')'
+*(A::LinearAlgebra.TransposeAbsVec{<:Any,<:FillArrays.AbstractZeros{<:Any,1}}, B::SubAdjOrTransQuasiMatrix) = transpose(transpose(B) * transpose(A))
+
+# row vector times view
+*(A::LinearAlgebra.AdjOrTransAbsVec, B::SubAdjOrTransQuasiVector) = mul(A, B)
+*(A::LinearAlgebra.AdjointAbsVec{<:Number}, B::SubAdjOrTransQuasiVector{<:Number}) = mul(A, B)
+*(A::LinearAlgebra.TransposeAbsVec{T}, B::SubAdjOrTransQuasiVector{T}) where T<:Real = mul(A, B)
+*(A::LinearAlgebra.AdjointAbsVec, B::SubAdjOrTransQuasiMatrix) = mul(A, B)
+*(A::LinearAlgebra.TransposeAbsVec, B::SubAdjOrTransQuasiMatrix) = mul(A, B)
+for Mod in (:Adjoint, :Transpose)
+    @eval begin
+        *(A::$Mod{<:Any,<:LayoutVector}, B::SubAdjOrTransQuasiVector) = mul(A, B)
+        *(A::$Mod{<:Number,<:LayoutVector}, B::SubAdjOrTransQuasiVector{<:Number}) = mul(A, B)
+        *(A::$Mod{<:Any,<:LayoutVector}, B::SubAdjOrTransQuasiMatrix) = mul(A, B)
+    end
+end
+*(A::Transpose{T,<:LayoutVector}, B::SubAdjOrTransQuasiVector{T}) where T<:Real = mul(A, B)
+*(A::Transpose{T,<:LayoutVector{T}}, B::SubAdjOrTransQuasiVector{T}) where T<:Real = mul(A, B)
+
 ## pseudoinversion
 pinv(v::QuasiAdjointAbsVec, tol::Number = 0) = pinv(v.parent, tol).parent
 pinv(v::QuasiTransposeAbsVec, tol::Number = 0) = pinv(conj(v.parent)).parent
