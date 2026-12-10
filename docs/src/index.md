@@ -11,6 +11,13 @@ using Pkg
 Pkg.add("QuasiArrays")
 ```
 
+This guide follows the development branch. To try examples from the latest
+source, install directly from the repository.
+
+```julia
+Pkg.add(url="https://github.com/JuliaApproximation/QuasiArrays.jl", rev="master")
+```
+
 ## A vector indexed by coordinates
 
 A `QuasiVector` pairs ordinary vector storage with an axis. The elements of
