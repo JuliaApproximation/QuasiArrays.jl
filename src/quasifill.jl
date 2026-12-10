@@ -38,13 +38,10 @@ rank(F::AbstractQuasiFill) = iszero(getindex_value(F)) ? 0 : 1
 
 
 """
-    QuasiFill{T, N, Axes}
+    QuasiFill(value, axes...)
 
-A lazy representation of a quasi-array of dimension `N`
-whose entries are all equal to a constant of type `T`,
-with axes of type `Axes`.
-Typically created by `QuasiFill`
-```
+Represent a quasi-array with a constant `value` on the given axes. The
+constructor also accepts the axes as a tuple.
 """
 struct QuasiFill{T, N, Axes} <: AbstractQuasiFill{T, N, Axes}
     value::T
@@ -162,6 +159,13 @@ rank(F::QuasiOnes) = 1
 
 diag(F::QuasiZeros{T,2}) where T = QuasiZeros{T}((axes(F,1),))
 
+"""
+    QuasiEye(axis)
+    QuasiEye{T}(axis)
+
+Construct a quasi-identity matrix with the same row and column axis.
+Specify `T` to choose the element type.
+"""
 const QuasiEye{T,Axes} = QuasiDiagonal{T,QuasiOnes{T,1,Tuple{Axes}}}
 
 @inline QuasiEye{T}(n) where T = QuasiDiagonal(QuasiOnes{T}(n))

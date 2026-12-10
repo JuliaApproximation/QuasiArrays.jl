@@ -129,6 +129,12 @@ layout_broadcasted(_, f, args...) = Broadcasted{typeof(combine_styles(args...))}
 broadcasted(S::LazyQuasiArrayStyle, f, args...) = layout_broadcasted(map(MemoryLayout,args), f, args...)
 
 
+"""
+    BroadcastQuasiArray(f, A, args...)
+
+Represent a broadcast expression lazily. The axes follow the broadcast
+axes of the arguments, and indexing evaluates `f` at the requested entry.
+"""
 struct BroadcastQuasiArray{T, N, F, Args} <: LazyQuasiArray{T, N}
     f::F
     args::Args

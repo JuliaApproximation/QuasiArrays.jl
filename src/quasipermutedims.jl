@@ -22,18 +22,15 @@ Given an AbstractQuasiArray `A`, create a view `B` such that the
 dimensions appear to be permuted. Similar to `permutedims`, except
 that no copying occurs (`B` shares storage with `A`).
 
-See also: [`permutedims`](@ref).
+Use `permutedims(A, perm)` to obtain a copy with the same axis order.
 
 # Examples
 ```jldoctest
-julia> A = rand(3,5,4);
+julia> A = QuasiMatrix([1 2; 3 4], [0.0, 0.5], [10, 30]);
 
-julia> B = PermutedDimsQuasiArray(A, (3,1,2));
+julia> B = PermutedDimsQuasiArray(A, (2, 1));
 
-julia> size(B)
-(4, 3, 5)
-
-julia> B[3,1,2] == A[1,2,3]
+julia> B[30, 0.5] == A[0.5, 30]
 true
 ```
 """

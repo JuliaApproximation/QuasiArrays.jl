@@ -7,9 +7,10 @@
 """
     AbstractQuasiArray{T,N}
 
-Supertype for `N`-dimensional arrays (or array-like types) with elements of type `T`.
-[`Array`](@ref) and other types are subtypes of this. See the manual section on the
-[`AbstractQuasiArray` interface](@ref man-interface-array).
+Supertype for `N`-dimensional quasi-arrays with entries of type `T`.
+Their axes describe the valid indices, which can include coordinates and
+continuous domains. `AbstractQuasiVector{T}` and `AbstractQuasiMatrix{T}`
+alias the one- and two-dimensional forms.
 """
 AbstractQuasiArray
 

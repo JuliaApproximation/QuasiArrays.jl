@@ -1,3 +1,10 @@
+"""
+    QuasiArray(data::AbstractArray, axes::Tuple)
+
+Associate each dimension of `data` with a sequence of index labels. Each
+axis must have as many labels as the corresponding dimension has entries.
+The ordinary array returned by `parent(A)` uses positional indices.
+"""
 struct QuasiArray{T,N,AXES<:NTuple{N,AbstractVector}} <: AbstractQuasiArray{T,N}
     parent::Array{T,N}
     axes::AXES
@@ -11,7 +18,20 @@ end
 QuasiArray{T,N,AXES}(par::AbstractArray{<:Any,N}, axes::AXES) where {T,N,AXES<:NTuple{N,AbstractVector}} =
     QuasiArray{T,N,AXES}(convert(AbstractArray{T,N}, par)::AbstractArray{T,N}, axes)
 
+"""
+    QuasiMatrix(data::AbstractMatrix, rows, cols)
+
+Construct a two-dimensional [`QuasiArray`](@ref) with the given row and
+column labels. The axes can also be passed as a tuple `(rows, cols)`.
+"""
 const QuasiMatrix{T,AXES<:NTuple{2,AbstractVector}} = QuasiArray{T,2,AXES}
+
+"""
+    QuasiVector(data::AbstractVector, axis)
+
+Construct a one-dimensional [`QuasiArray`](@ref). The first label in `axis`
+names the first stored entry, and the remaining labels follow the same order.
+"""
 const QuasiVector{T,AXES<:Tuple{AbstractVector}} = QuasiArray{T,1,AXES}
 
 
