@@ -81,7 +81,9 @@ module QuasiIteratorsMD
     show(io::IO, i::QuasiCartesianIndex) = (print(io, "QuasiCartesianIndex"); show(io, i.I))
 
     Base.convert(::Type{QuasiCartesianIndex{N,II}}, Q::QuasiCartesianIndex) where {N,II<:Tuple} =
-        QuasiCartesianIndex{N,II}(convert(II, Q.I)...)
+        QuasiCartesianIndex{N,II}(Q.I...)
+    Base.convert(::Type{QuasiCartesianIndex{N,II}}, Q::QuasiCartesianIndex{1}) where {N,II<:Tuple} =
+        QuasiCartesianIndex{N,II}(Q.I...)
 
     # length
     length(::QuasiCartesianIndex{N}) where {N} = N
@@ -131,6 +133,7 @@ module QuasiIteratorsMD
     # conversions
     convert(::Type{T}, index::QuasiCartesianIndex{1}) where {T} = convert(T, index[1])
     convert(::Type{T}, index::QuasiCartesianIndex) where {T<:Tuple} = convert(T, index.I)
+    convert(::Type{T}, index::QuasiCartesianIndex{1}) where {T<:Tuple} = convert(T, index.I)
     convert(::Type{Any}, index::QuasiCartesianIndex{1}) = index
 
     # hashing

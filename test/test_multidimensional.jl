@@ -15,6 +15,8 @@ import QuasiArrays: QuasiCartesianIndex, QuasiCartesianIndices
     @test convert(QuasiCartesianIndex{2,Tuple{Float32,Int}}, i) === QuasiCartesianIndex(-0.5f0, 3)
     @test convert(Tuple{Float64,Float64}, i) === (-0.5, 3.0)
     @test convert(Float64, QuasiCartesianIndex(3)) === 3.0
+    @test convert(Tuple{Float64}, QuasiCartesianIndex(3)) === (3.0,)
+    @test convert(QuasiCartesianIndex{1,Tuple{Float64}}, QuasiCartesianIndex(3)) === QuasiCartesianIndex(3.0)
     @test convert(Any, QuasiCartesianIndex(3)) === QuasiCartesianIndex(3)
     @test startswith(sprint(show, i), "QuasiCartesianIndex")
     @test Dict(i => :first, j => :last)[QuasiCartesianIndex(-0.5, 3)] === :first
