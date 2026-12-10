@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Indexing and axes · QuasiArrays.jl</title><meta name="title" content="Indexing and axes · QuasiArrays.jl"/><meta property="og:title" content="Indexing and axes · QuasiArrays.jl"/><meta property="twitter:title" content="Indexing and axes · QuasiArrays.jl"/><meta name="description" content="Documentation for QuasiArrays.jl."/><meta property="og:description" content="Documentation for QuasiArrays.jl."/><meta property="twitter:description" content="Documentation for QuasiArrays.jl."/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><script src="../siteinfo.js"></script><script src="../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../">QuasiArrays.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../">Getting started</a></li><li class="is-active"><a class="tocitem" href>Indexing and axes</a><ul class="internal"><li><a class="tocitem" href="#Labeling-the-dimensions"><span>Labeling the dimensions</span></a></li><li><a class="tocitem" href="#Selecting-entries"><span>Selecting entries</span></a></li><li><a class="tocitem" href="#Broadcasting-and-permuting-dimensions"><span>Broadcasting and permuting dimensions</span></a></li></ul></li><li><a class="tocitem" href="../linear-algebra/">Linear algebra</a></li><li><a class="tocitem" href="../continuous/">Continuous axes</a></li><li><a class="tocitem" href="../reference/">API reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li class="is-active"><a href>Indexing and axes</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Indexing and axes</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/JuliaApproximation/QuasiArrays.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/JuliaApproximation/QuasiArrays.jl/blob/master/docs/src/indexing.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Indexing-and-axes"><a class="docs-heading-anchor" href="#Indexing-and-axes">Indexing and axes</a><a id="Indexing-and-axes-1"></a><a class="docs-heading-anchor-permalink" href="#Indexing-and-axes" title="Permalink"></a></h1><h2 id="Labeling-the-dimensions"><a class="docs-heading-anchor" href="#Labeling-the-dimensions">Labeling the dimensions</a><a id="Labeling-the-dimensions-1"></a><a class="docs-heading-anchor-permalink" href="#Labeling-the-dimensions" title="Permalink"></a></h2><p>Pass one axis per dimension when constructing a <code>QuasiArray</code>. Each axis must have the same number of entries as the corresponding dimension of the storage array. <code>QuasiMatrix</code> and <code>QuasiVector</code> are the two- and one-dimensional forms.</p><pre><code class="language-julia-repl hljs">julia&gt; using QuasiArrays
+
+julia&gt; A = QuasiMatrix([1 2; 3 4], [0.0, 0.5], [10, 30]);
+
+julia&gt; size(A)
+(2, 2)
+
+julia&gt; A[0.5, 30]
+4
+
+julia&gt; A[0.5, 30] == parent(A)[2, 2]
+true</code></pre><p>Use <code>firstindex(A, d)</code>, <code>lastindex(A, d)</code>, or <code>axes(A, d)</code> to inspect valid coordinates along dimension <code>d</code>. For finite quasi-arrays, <code>eachindex(A)</code> yields indices that can be passed directly to <code>A</code>.</p><pre><code class="language-julia-repl hljs">julia&gt; (firstindex(A, 1), lastindex(A, 2))
+(0.0, 30)
+
+julia&gt; values = [A[i] for i in eachindex(A)];
+
+julia&gt; values == parent(A)
+true</code></pre><h2 id="Selecting-entries"><a class="docs-heading-anchor" href="#Selecting-entries">Selecting entries</a><a id="Selecting-entries-1"></a><a class="docs-heading-anchor-permalink" href="#Selecting-entries" title="Permalink"></a></h2><p>When you select labels with an ordinary vector or range, the corresponding output dimension is indexed by the positions of that selector. Use <code>Inclusion</code> to keep the selected labels as the output axis. A view shares storage with its parent in both cases.</p><pre><code class="language-julia-repl hljs">julia&gt; using QuasiArrays
+
+julia&gt; v = QuasiVector([2, 4, 6], 0.0:0.5:1.0);
+
+julia&gt; positional = view(v, [0.5, 1.0]);
+
+julia&gt; positional[1]
+4
+
+julia&gt; labeled = view(v, Inclusion(0.5:0.5:1.0));
+
+julia&gt; labeled[0.5] = 9;
+
+julia&gt; (positional[1], v[0.5])
+(9, 9)</code></pre><h2 id="Broadcasting-and-permuting-dimensions"><a class="docs-heading-anchor" href="#Broadcasting-and-permuting-dimensions">Broadcasting and permuting dimensions</a><a id="Broadcasting-and-permuting-dimensions-1"></a><a class="docs-heading-anchor-permalink" href="#Broadcasting-and-permuting-dimensions" title="Permalink"></a></h2><p>Broadcasting over a quasi-array uses its axes. For multiple operands, the axes of matching non-singleton dimensions must agree.</p><pre><code class="language-julia-repl hljs">julia&gt; squared = A .^ 2;
+
+julia&gt; axes(squared) == axes(A)
+true
+
+julia&gt; squared[0.5, 30]
+16</code></pre><p>Use <code>permutedims(A, perm)</code> to copy a finite quasi-array into a different axis order. Use <code>PermutedDimsQuasiArray(A, perm)</code> for a view with that axis order.</p><pre><code class="language-julia-repl hljs">julia&gt; B = permutedims(A, (2, 1));
+
+julia&gt; W = PermutedDimsQuasiArray(A, (2, 1));
+
+julia&gt; W[30, 0.5] = 8;
+
+julia&gt; (B[30, 0.5], A[0.5, 30])
+(4, 8)</code></pre><p>Use <code>reshape</code> to change the shape of a finite quasi-array while keeping the same elements and storage. When a vector becomes a single row, its axis becomes the column axis.</p><pre><code class="language-julia-repl hljs">julia&gt; using QuasiArrays
+
+julia&gt; labels = QuasiVector([&quot;left&quot;, &quot;right&quot;], [-0.5, 1.5]);
+
+julia&gt; row = reshape(labels, 1, 2);
+
+julia&gt; axes(row, 2) == axes(labels, 1)
+true
+
+julia&gt; row[1, 1.5]
+&quot;right&quot;</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../">« Getting started</a><a class="docs-footer-nextpage" href="../linear-algebra/">Linear algebra »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 10 December 2026 14:32">Thursday 10 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
