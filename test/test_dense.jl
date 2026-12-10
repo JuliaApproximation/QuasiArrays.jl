@@ -1,4 +1,4 @@
-using QuasiArrays, ArrayLayouts, LazyArrays, Base64, Test
+using QuasiArrays, ArrayLayouts, LazyArrays, Base64, LinearAlgebra, Test
 import QuasiArrays: QuasiArrayLayout, QuasiArrayApplyStyle
 import LazyArrays: ApplyStyle, MulStyle
 
@@ -30,5 +30,12 @@ import LazyArrays: ApplyStyle, MulStyle
         @test stringmime("text/plain", A) == "QuasiMatrix([1 4 7; 2 5 8; 3 6 9], (0.0:0.5:1.0, 0.0:0.5:1.0))"
         x = QuasiArray(1:3, 0:0.5:1)
         @test stringmime("text/plain", x) == "QuasiVector([1, 2, 3], 0.0:0.5:1.0)"
+    end
+
+    @testset "Identity matrices" begin
+        labels = [-0.5, 1.5]
+        A = QuasiMatrix(LinearAlgebra.I, labels, labels)
+        @test axes(A) == (Inclusion(labels), Inclusion(labels))
+        @test Array(A) == [true false; false true]
     end
 end

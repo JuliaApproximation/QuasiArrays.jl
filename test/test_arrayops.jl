@@ -3,6 +3,21 @@
 using QuasiArrays, Test
 
 @testset "arrayops" begin
+    @testset "Numeric predicates and conjugation" begin
+        ax = [-0.5, 1.5]
+        v = QuasiVector([1, 0], ax)
+        @test isreal(v)
+        @test all(isinteger, v)
+        @test iszero(v - v)
+        @test !iszero(v)
+        @test QuasiArrays.conj!(v) === v
+        w = QuasiVector([1 + 2im, -3im], ax)
+        @test !isreal(w)
+        @test isreal(w + conj(w))
+        @test QuasiArrays.conj!(w) === w
+        @test parent(w) == [1 - 2im, 3im]
+    end
+
     @testset "Equality with missing entries" begin
         ax = 0:0.5:1
         x = QuasiVector([missing, 2, 3], ax)

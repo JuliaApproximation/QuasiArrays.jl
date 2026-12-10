@@ -2,6 +2,25 @@ using QuasiArrays, FillArrays, LinearAlgebra, StaticArrays, Random, Base64, Test
 import QuasiArrays: AbstractQuasiFill
 
 @testset "QuasiFill" begin
+    @testset "Rank and specialized arithmetic" begin
+        x = Inclusion([-0.5, 1.5])
+        y = Inclusion([2, 4, 7])
+        for shape in ((x,), (x, y))
+            z = QuasiZeros{Int}(shape)
+            o = QuasiOnes{Int}(shape)
+            @test rank(z) == 0
+            @test rank(o) == 1
+            @test iszero(z)
+            @test !iszero(o)
+            @test z .+ z ≡ z .- z ≡ z
+            @test o .+ z ≡ z .+ o ≡ o .- z ≡ o
+        end
+        @test isone(QuasiEye(x))
+        F = QuasiFill{Float32,1,typeof((x,))}(2, (x,))
+        @test F[-0.5] === 2.0f0
+        @test convert(typeof(F), F) === F
+    end
+
     @testset "fill array constructors and convert" begin
         for (Typ, funcs, func) in ((:QuasiZeros, :zeros, :zero), (:QuasiOnes, :ones, :one))
             @eval begin

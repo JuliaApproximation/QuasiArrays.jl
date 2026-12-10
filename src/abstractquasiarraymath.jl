@@ -7,28 +7,6 @@ iszero(x::AbstractQuasiArray) = all(iszero,x)
 isreal(x::AbstractQuasiArray{<:Real}) = true
 all(::typeof(isinteger), ::AbstractQuasiArray{<:Integer}) = true
 
-## Constructors ##
-
-
-dropdims(A; dims) = _dropdims(A, dims)
-function _dropdims(A::AbstractQuasiArray, dims::Dims)
-    for i in 1:length(dims)
-        1 <= dims[i] <= ndims(A) || throw(ArgumentError("dropped dims must be in range 1:ndims(A)"))
-        length(axes(A, dims[i])) == 1 || throw(ArgumentError("dropped dims must all be size 1"))
-        for j = 1:i-1
-            dims[j] == dims[i] && throw(ArgumentError("dropped dims must be unique"))
-        end
-    end
-    d = ()
-    for i = 1:ndims(A)
-        if !in(i, dims)
-            d = tuple(d..., axes(A, i))
-        end
-    end
-    reshape(A, d::typeof(_sub(axes(A), dims)))
-end
-_dropdims(A::AbstractQuasiArray, dim::Integer) = _dropdims(A, (Int(dim),))
-
 ## Unary operators ##
 
 conj(x::AbstractQuasiArray{<:Real}) = x

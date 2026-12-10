@@ -43,6 +43,57 @@ import QuasiArrays: QuasiCartesianIndex
         @test_throws BoundsError A[0.1,2,6]
     end
 
+    @testset "Allocation and axis conversion" begin
+        data = [1 2; 3 4]
+        labels = [-0.5, 1.5]
+        M = QuasiMatrix{Float32}(data, labels, labels)
+        @test eltype(M) === Float32
+        @test Array(M) == data
+        @test AbstractQuasiArray{Float64}(M) == M
+        @test eltype(convert(AbstractQuasiArray{Float64}, M)) === Float64
+        @test firstindex(M, 1) == -0.5
+        @test axes(similar(M, axes(M))) == axes(M)
+        @test axes(similar(M, axes(M)...)) == axes(M)
+        B = similar(M, Float64, axes(M)...)
+        @test axes(B) == axes(M)
+        @test eltype(B) === Float64
+        @test similar(M, (2, 3)) isa Matrix{Float32}
+        @test similar(M, 3) isa Vector{Float32}
+        @test QuasiArray(data) == data
+        @test data == QuasiArray(data)
+        @test checkbounds(Bool, M, QuasiMatrix([true false; false true], labels, labels))
+        @test !checkbounds(Bool, M, QuasiMatrix([true false; false true], labels, 1:2))
+    end
+
+    @testset "Inclusion and shifted storage axes" begin
+        labels = [-0.5, 1.5]
+        axis = Inclusion(labels)
+        @test Array(axis) == Vector(axis) == labels
+        @test Array{Float32}(axis) == Vector{Float32}(axis) == Float32.(labels)
+        @test AbstractArray(axis) === AbstractVector(axis) === labels
+        @test AbstractArray{Float32}(axis) == AbstractVector{Float32}(axis) == Float32.(labels)
+        @test axis[:] === axis
+        @test axis ⊆ axis
+        @test axis ⊆ [-0.5, 0.0, 1.5]
+        @test Base.checkindex(Bool, axis, :)
+        @test Base.checkindex(Bool, axis, Inclusion([1.5]))
+        @test Inclusion(Base.Slice(3:4)) == Inclusion(3:4)
+        @test Inclusion{Float32}(Base.Slice(3:4))[3.0f0] === 3.0f0
+
+        B = QuasiMatrix([1 2; 3 4], Base.OneTo(2), Base.IdentityUnitRange(3:4))
+        @test B[2, 4] == 4
+        B[1, 3] = -1
+        @test parent(B) == [-1 2; 3 4]
+        @test parent(fill!(B, 0)) == zeros(Int, 2, 2)
+        @test_throws BoundsError B[1, 2]
+
+        @test IndexStyle(B, B) isa IndexCartesian
+        @test IndexStyle(B, parent(B)) isa IndexCartesian
+        @test IndexStyle(parent(B), B) isa IndexCartesian
+        @test IndexStyle(B, B, B) isa IndexCartesian
+        @test IndexStyle(B, parent(B), parent(B)) isa IndexCartesian
+    end
+
     @testset "Assigned entries" begin
         axis = [0.25, 1.5]
         v = QuasiVector{String}(Vector{String}(undef, 2), axis)

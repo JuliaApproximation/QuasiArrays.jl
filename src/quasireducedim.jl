@@ -166,8 +166,10 @@ _count(f, A::AbstractQuasiArray, dims::Colon, init) = _simple_count(f, A, init)
 _count(f, A::AbstractQuasiArray, dims, init) = mapreduce(_bool(f), add_sum, A; dims, init)
 
 count!(r::AbstractQuasiArray, A::AbstractQuasiArray; init::Bool=true) = count!(identity, r, A; init=init)
-count!(f, r::AbstractQuasiArray, A::AbstractQuasiArray; init::Bool=true) =
-    mapreducedim!(_bool(f), add_sum, initarray!(r, add_sum, init, A), A)
+function count!(f, r::AbstractQuasiArray, A::AbstractQuasiArray; init::Bool=true)
+    init && fill!(r, zero(eltype(r)))
+    mapreducedim!(_bool(f), add_sum, r, A)
+end
 
 
 for (fname, _fname, op) in [(:sum,     :_sum,     :add_sum), (:prod,    :_prod,    :mul_prod),

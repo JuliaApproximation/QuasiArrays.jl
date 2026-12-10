@@ -59,10 +59,7 @@ dataids(A::ReshapedQuasiArray) = dataids(parent(A))
 unaliascopy(A::ReshapedQuasiArray) = ReshapedQuasiArray(unaliascopy(parent(A)), axes(A), A.parentindices)
 
 _reshape_position(ax::AbstractUnitRange, i) = Int(i - first(ax)) + 1
-function _reshape_position(ax, i)
-    labels = convert(AbstractVector, ax)
-    findfirst(isequal(i), labels) - firstindex(labels) + 1
-end
+_reshape_position(ax, i) = _axis_position(convert(AbstractVector, ax), i)
 
 _reshape_coordinate(ax::AbstractUnitRange, i) = first(ax) + i - 1
 @inline function _reshape_coordinate(ax, i)

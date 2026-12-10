@@ -8,6 +8,7 @@ module QuasiIteratorsMD
     import Base: simd_outer_range, simd_inner_length, simd_index
     using Base: IndexLinear, IndexCartesian, AbstractCartesianIndex, fill_to_length, tail
     using Base.Iterators: Reverse
+    import Base.IteratorsMD: split
     import QuasiArrays: AbstractQuasiArray, AbstractQuasiVector, domain, AbstractQuasiOrVector
     import StaticArrays: StaticArray
 
@@ -80,11 +81,13 @@ module QuasiIteratorsMD
     show(io::IO, i::QuasiCartesianIndex) = (print(io, "QuasiCartesianIndex"); show(io, i.I))
 
     Base.convert(::Type{QuasiCartesianIndex{N,II}}, Q::QuasiCartesianIndex) where {N,II<:Tuple} =
-        QuasiCartesianIndex{N,II}(convert(II, Q.I)...)
+        QuasiCartesianIndex{N,II}(Q.I...)
+    Base.convert(::Type{QuasiCartesianIndex{N,II}}, Q::QuasiCartesianIndex{1}) where {N,II<:Tuple} =
+        QuasiCartesianIndex{N,II}(Q.I...)
 
     # length
     length(::QuasiCartesianIndex{N}) where {N} = N
-    length(::Type{QuasiCartesianIndex{N}}) where {N} = N
+    length(::Type{<:QuasiCartesianIndex{N}}) where {N} = N
 
     # indexing
     getindex(index::QuasiCartesianIndex, i::Integer) = index.I[i]
@@ -99,28 +102,28 @@ module QuasiIteratorsMD
 
     # zeros and ones
     zero(::QuasiCartesianIndex{N}) where {N} = zero(QuasiCartesianIndex{N})
-    zero(::Type{QuasiCartesianIndex{N}}) where {N} = QuasiCartesianIndex(ntuple(x -> 0, Val(N)))
+    zero(::Type{QuasiCartesianIndex{N}}) where {N} = _QuasiCartesianIndex(ntuple(x -> 0, Val(N)))
     oneunit(::QuasiCartesianIndex{N}) where {N} = oneunit(QuasiCartesianIndex{N})
-    oneunit(::Type{QuasiCartesianIndex{N}}) where {N} = QuasiCartesianIndex(ntuple(x -> 1, Val(N)))
+    oneunit(::Type{QuasiCartesianIndex{N}}) where {N} = _QuasiCartesianIndex(ntuple(x -> 1, Val(N)))
 
     # arithmetic, min/max
     @inline (-)(index::QuasiCartesianIndex{N}) where {N} =
-        QuasiCartesianIndex{N}(map(-, index.I))
+        _QuasiCartesianIndex(map(-, index.I))
     @inline (+)(index1::QuasiCartesianIndex{N}, index2::QuasiCartesianIndex{N}) where {N} =
-        QuasiCartesianIndex{N}(map(+, index1.I, index2.I))
+        _QuasiCartesianIndex(map(+, index1.I, index2.I))
     @inline (-)(index1::QuasiCartesianIndex{N}, index2::QuasiCartesianIndex{N}) where {N} =
-        QuasiCartesianIndex{N}(map(-, index1.I, index2.I))
+        _QuasiCartesianIndex(map(-, index1.I, index2.I))
     @inline min(index1::QuasiCartesianIndex{N}, index2::QuasiCartesianIndex{N}) where {N} =
-        QuasiCartesianIndex{N}(map(min, index1.I, index2.I))
+        _QuasiCartesianIndex(map(min, index1.I, index2.I))
     @inline max(index1::QuasiCartesianIndex{N}, index2::QuasiCartesianIndex{N}) where {N} =
-        QuasiCartesianIndex{N}(map(max, index1.I, index2.I))
+        _QuasiCartesianIndex(map(max, index1.I, index2.I))
 
-    @inline (*)(a::Number, index::QuasiCartesianIndex{N}) where {N} = QuasiCartesianIndex{N}(map(x->a*x, index.I))
+    @inline (*)(a::Number, index::QuasiCartesianIndex) = _QuasiCartesianIndex(map(x->a*x, index.I))
     @inline (*)(index::QuasiCartesianIndex, a::Number) = *(a,index)
 
     # comparison
     @inline isless(I1::QuasiCartesianIndex{N}, I2::QuasiCartesianIndex{N}) where {N} = _isless(0, I1.I, I2.I)
-    @inline function _isless(ret, I1::NTuple{N,Int}, I2::NTuple{N,Int}) where N
+    @inline function _isless(ret, I1::NTuple{N,Any}, I2::NTuple{N,Any}) where N
         newret = ifelse(ret==0, icmp(I1[N], I2[N]), ret)
         _isless(newret, Base.front(I1), Base.front(I2))
     end
@@ -130,6 +133,7 @@ module QuasiIteratorsMD
     # conversions
     convert(::Type{T}, index::QuasiCartesianIndex{1}) where {T} = convert(T, index[1])
     convert(::Type{T}, index::QuasiCartesianIndex) where {T<:Tuple} = convert(T, index.I)
+    convert(::Type{T}, index::QuasiCartesianIndex{1}) where {T<:Tuple} = convert(T, index.I)
     convert(::Type{Any}, index::QuasiCartesianIndex{1}) = index
 
     # hashing
@@ -251,7 +255,7 @@ module QuasiIteratorsMD
     QuasiCartesianIndices(nd::NTuple{N,AbstractQuasiOrVector}) where N =
         QuasiCartesianIndices(convert.(AbstractArray,nd))
 
-    QuasiCartesianIndices(::Tuple{}) = QuasiCartesianIndices{0,typeof(())}(())
+    QuasiCartesianIndices(::Tuple{}) = QuasiCartesianIndices{0,Tuple{},Tuple{}}(())
 
     QuasiCartesianIndices(index::QuasiCartesianIndex) = QuasiCartesianIndices(index.I)
     QuasiCartesianIndices(sz::NTuple{N,Any}) where {N} = QuasiCartesianIndices(map(oneto, sz))
@@ -321,7 +325,7 @@ module QuasiIteratorsMD
 
     @inline function eachindex(::IndexCartesian, A::AbstractQuasiArray, B::AbstractQuasiArray...)
         axsA = axes(A)
-        Base._all_match_first(axes, axsA, B...) || Base.throw_eachindex_mismatch(IndexCartesian(), A, B...)
+        all(X -> axes(X) == axsA, B) || throw(DimensionMismatch("axes must match"))
         QuasiCartesianIndices(axsA)
     end
 
@@ -333,12 +337,12 @@ module QuasiIteratorsMD
     size(iter::QuasiCartesianIndices) = map(length, iter.indices)
     length(iter::QuasiCartesianIndices) = prod(size(iter))
 
-    first(iter::QuasiCartesianIndices) = QuasiCartesianIndex(map(first, iter.indices))
-    last(iter::QuasiCartesianIndices)  = QuasiCartesianIndex(map(last, iter.indices))
+    first(iter::QuasiCartesianIndices) = _QuasiCartesianIndex(map(first, iter.indices))
+    last(iter::QuasiCartesianIndices)  = _QuasiCartesianIndex(map(last, iter.indices))
 
     @inline function split(I::QuasiCartesianIndex, V::Val)
         i, j = split(I.I, V)
-        QuasiCartesianIndex(i), QuasiCartesianIndex(j)
+        _QuasiCartesianIndex(i), _QuasiCartesianIndex(j)
     end
     function split(R::QuasiCartesianIndices, V::Val)
         i, j = split(R.indices, V)
