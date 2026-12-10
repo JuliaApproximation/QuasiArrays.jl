@@ -1,0 +1,11 @@
+[deps]
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+IntervalSets = "8197267c-284f-5f27-9208-e0e47529a953"
+QuasiArrays = "c4ea9172-b204-11e9-377d-29865faadc5c"
+
+[sources]
+QuasiArrays = {path = "/Users/solver/Projects/QuasiArrays.jl"}
+
+[compat]
+Documenter = "1"
+IntervalSets = "0.7"

@@ -14,53 +14,27 @@ module QuasiIteratorsMD
 
     export QuasiCartesianIndex, QuasiCartesianIndices
 
+    function _QuasiCartesianIndex end
+
     """
-        QuasiCartesianIndex(i, j, k...)   -> I
-        QuasiCartesianIndex((i, j, k...)) -> I
+        QuasiCartesianIndex(i, j, k...)
 
-    Create a multidimensional index `I`, which can be used for
-    indexing a multidimensional array `A`.  In particular, `A[I]` is
-    equivalent to `A[i,j,k...]`.  One can freely mix integer and
-    `QuasiCartesianIndex` indices; for example, `A[Ipre, i, Ipost]` (where
-    `Ipre` and `Ipost` are `QuasiCartesianIndex` indices and `i` is an
-    `Int`) can be a useful expression when writing algorithms that
-    work along a single dimension of an array of arbitrary
-    dimensionality.
-
-    A `QuasiCartesianIndex` is sometimes produced by [`eachindex`](@ref), and
-    always when iterating with an explicit [`QuasiCartesianIndices`](@ref).
+    Combine coordinates from multiple axes into one index. On a quasi-array
+    `A`, `A[QuasiCartesianIndex(i, j)]` accesses the same entry as `A[i, j]`.
+    Use `Tuple(I)` to recover the coordinates.
 
     # Examples
     ```jldoctest
-    julia> A = reshape(Vector(1:16), (2, 2, 2, 2))
-    2×2×2×2 Array{Int64,4}:
-    [:, :, 1, 1] =
-     1  3
-     2  4
+    julia> using QuasiArrays: QuasiCartesianIndex
 
-    [:, :, 2, 1] =
-     5  7
-     6  8
+    julia> A = QuasiMatrix([1 2; 3 4], [0.0, 0.5], [10, 30]);
 
-    [:, :, 1, 2] =
-      9  11
-     10  12
+    julia> I = QuasiCartesianIndex(0.5, 30);
 
-    [:, :, 2, 2] =
-     13  15
-     14  16
-
-    julia> A[QuasiCartesianIndex((1, 1, 1, 1))]
-    1
-
-    julia> A[QuasiCartesianIndex((1, 1, 1, 2))]
-    9
-
-    julia> A[QuasiCartesianIndex((1, 1, 2, 1))]
-    5
+    julia> (Tuple(I), A[I])
+    ((0.5, 30), 4)
     ```
     """
-    function _QuasiCartesianIndex end
     struct QuasiCartesianIndex{N,II<:Tuple} <: AbstractCartesianIndex{N}
         I::II
         global _QuasiCartesianIndex(index::NTuple{N,Any}) where N = new{N,typeof(index)}(index)
@@ -167,85 +141,28 @@ module QuasiIteratorsMD
 
     # Iteration
     """
-        QuasiCartesianIndices(sz::Dims) -> R
-        QuasiCartesianIndices((istart:istop, jstart:jstop, ...)) -> R
+        QuasiCartesianIndices(A::AbstractQuasiArray)
+        QuasiCartesianIndices(axes::Tuple)
+        QuasiCartesianIndices(size::Dims)
 
-    Define a region `R` spanning a multidimensional rectangular range
-    of integer indices. These are most commonly encountered in the
-    context of iteration, where `for I in R ... end` will return
-    [`QuasiCartesianIndex`](@ref) indices `I` equivalent to the nested loops
-
-        for j = jstart:jstop
-            for i = istart:istop
-                ...
-            end
-        end
-
-    Consequently these can be useful for writing algorithms that
-    work in arbitrary dimensions.
-
-        QuasiCartesianIndices(A::AbstractQuasiArray) -> R
-
-    As a convenience, constructing a `QuasiCartesianIndices` from an array makes a
-    range of its indices.
+    Iterate over the combinations of coordinates in a finite quasi-array or a
+    tuple of axes. The first dimension varies fastest. When constructed with
+    dimensions, each axis consists of the integers from one to its length.
 
     # Examples
     ```jldoctest
-    julia> foreach(println, QuasiCartesianIndices((2, 2, 2)))
-    QuasiCartesianIndex(1, 1, 1)
-    QuasiCartesianIndex(2, 1, 1)
-    QuasiCartesianIndex(1, 2, 1)
-    QuasiCartesianIndex(2, 2, 1)
-    QuasiCartesianIndex(1, 1, 2)
-    QuasiCartesianIndex(2, 1, 2)
-    QuasiCartesianIndex(1, 2, 2)
-    QuasiCartesianIndex(2, 2, 2)
+    julia> using QuasiArrays: QuasiCartesianIndices
 
-    julia> QuasiCartesianIndices(fill(1, (2,3)))
-    2×3 QuasiCartesianIndices{2,Tuple{Base.OneTo{Int64},Base.OneTo{Int64}}}:
-     QuasiCartesianIndex(1, 1)  QuasiCartesianIndex(1, 2)  QuasiCartesianIndex(1, 3)
-     QuasiCartesianIndex(2, 1)  QuasiCartesianIndex(2, 2)  QuasiCartesianIndex(2, 3)
+    julia> A = QuasiMatrix([1 2; 3 4], [0.0, 0.5], [10, 30]);
+
+    julia> indices = QuasiCartesianIndices(A);
+
+    julia> Tuple(indices[2, 1])
+    (0.5, 10)
+
+    julia> Tuple(indices[3])
+    (0.0, 30)
     ```
-
-    ## Conversion between linear and QuasiCartesian indices
-
-    Linear index to QuasiCartesian index conversion exploits the fact that a
-    `QuasiCartesianIndices` is an `AbstractQuasiArray` and can be indexed linearly:
-
-    ```jldoctest
-    julia> QuasiCartesian = QuasiCartesianIndices((1:3, 1:2))
-    3×2 QuasiCartesianIndices{2,Tuple{UnitRange{Int64},UnitRange{Int64}}}:
-     QuasiCartesianIndex(1, 1)  QuasiCartesianIndex(1, 2)
-     QuasiCartesianIndex(2, 1)  QuasiCartesianIndex(2, 2)
-     QuasiCartesianIndex(3, 1)  QuasiCartesianIndex(3, 2)
-
-    julia> cartesian[4]
-    QuasiCartesianIndex(1, 2)
-    ```
-
-    ## Broadcasting
-
-    `QuasiCartesianIndices` support broadcasting arithmetic (+ and -) with a `QuasiCartesianIndex`.
-
-    !!! compat "Julia 1.1"
-        Broadcasting of QuasiCartesianIndices requires at least Julia 1.1.
-
-    ```jldoctest
-    julia> CIs = QuasiCartesianIndices((2:3, 5:6))
-    2×2 QuasiCartesianIndices{2,Tuple{UnitRange{Int64},UnitRange{Int64}}}:
-     QuasiCartesianIndex(2, 5)  QuasiCartesianIndex(2, 6)
-     QuasiCartesianIndex(3, 5)  QuasiCartesianIndex(3, 6)
-
-    julia> CI = QuasiCartesianIndex(3, 4)
-    QuasiCartesianIndex(3, 4)
-
-    julia> CIs .+ CI
-    2×2 QuasiCartesianIndices{2,Tuple{UnitRange{Int64},UnitRange{Int64}}}:
-     QuasiCartesianIndex(5, 9)  QuasiCartesianIndex(5, 10)
-     QuasiCartesianIndex(6, 9)  QuasiCartesianIndex(6, 10)
-    ```
-
-    For cartesian to linear index conversion, see [`LinearIndices`](@ref).
     """
     struct QuasiCartesianIndices{N,R<:NTuple{N,AbstractQuasiOrVector},RR<:NTuple{N,Any}} <: AbstractArray{QuasiCartesianIndex{N,RR},N}
         indices::R
@@ -263,23 +180,19 @@ module QuasiIteratorsMD
     QuasiCartesianIndices(A::AbstractQuasiArray) = QuasiCartesianIndices(axes(A))
 
     """
-        (:)(I::QuasiCartesianIndex, J::QuasiCartesianIndex)
+        I:J
 
-    Construct [`QuasiCartesianIndices`](@ref) from two `QuasiCartesianIndex`.
-
-    !!! compat "Julia 1.1"
-        This method requires at least Julia 1.1.
+    Construct a [`QuasiCartesianIndices`](@ref) region from the
+    coordinate-wise ranges between `I` and `J`.
 
     # Examples
     ```jldoctest
-    julia> I = QuasiCartesianIndex(2,1);
+    julia> using QuasiArrays: QuasiCartesianIndex
 
-    julia> J = QuasiCartesianIndex(3,3);
+    julia> I = QuasiCartesianIndex(2, 1); J = QuasiCartesianIndex(3, 3);
 
-    julia> I:J
-    2×3 QuasiCartesianIndices{2,Tuple{UnitRange{Int64},UnitRange{Int64}}}:
-     QuasiCartesianIndex(2, 1)  QuasiCartesianIndex(2, 2)  QuasiCartesianIndex(2, 3)
-     QuasiCartesianIndex(3, 1)  QuasiCartesianIndex(3, 2)  QuasiCartesianIndex(3, 3)
+    julia> size(I:J)
+    (2, 3)
     ```
     """
     (:)(I::QuasiCartesianIndex{N}, J::QuasiCartesianIndex{N}) where N =

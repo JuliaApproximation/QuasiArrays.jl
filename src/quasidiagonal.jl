@@ -16,21 +16,17 @@ QuasiDiagonal{T}(v::AbstractQuasiVector) where {T} = QuasiDiagonal(convert(Abstr
 """
     QuasiDiagonal(A::AbstractQuasiMatrix)
 
-Construct a matrix from the diagonal of `A`.
+Construct a quasi-diagonal matrix from the diagonal of `A` when
+diagonal extraction is supported for its type.
 
 # Examples
 ```jldoctest
-julia> A = [1 2 3; 4 5 6; 7 8 9]
-3×3 Array{Int64,2}:
- 1  2  3
- 4  5  6
- 7  8  9
+julia> ax = Inclusion(0.0:0.5:1.0);
 
-julia> QuasiDiagonal(A)
-3×3 QuasiDiagonal{Int64,Array{Int64,1}}:
- 1  ⋅  ⋅
- ⋅  5  ⋅
- ⋅  ⋅  9
+julia> D = QuasiDiagonal(QuasiZeros(ax, ax));
+
+julia> D[0.5, 0.5]
+0.0
 ```
 """
 QuasiDiagonal(A::AbstractQuasiMatrix) = QuasiDiagonal(diag(A))
@@ -41,19 +37,18 @@ QuasiDiagonal(A::AbstractQuasiMatrix) = QuasiDiagonal(diag(A))
 """
     QuasiDiagonal(V::AbstractQuasiVector)
 
-Construct a matrix with `V` as its diagonal.
+Construct a matrix with `V` as its diagonal. The row and column axes are
+both the axis of `V`, and `parent(D)` returns `V` for the resulting matrix
+`D`.
 
 # Examples
 ```jldoctest
-julia> V = [1, 2]
-2-element Array{Int64,1}:
- 1
- 2
+julia> V = QuasiVector([1, 2], [0.0, 0.5]);
 
-julia> QuasiDiagonal(V)
-2×2 QuasiDiagonal{Int64,Array{Int64,1}}:
- 1  ⋅
- ⋅  2
+julia> D = QuasiDiagonal(V);
+
+julia> (D[0.5, 0.5], D[0.0, 0.5])
+(2, 0)
 ```
 """
 QuasiDiagonal(V::AbstractQuasiVector)

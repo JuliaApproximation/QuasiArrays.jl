@@ -23,50 +23,35 @@ Base.unaliascopy(A::Union{QuasiAdjoint,QuasiTranspose}) = typeof(A)(Base.unalias
 
 # wrapping lowercase quasi-constructors
 """
-    adjoint(A)
+    adjoint(A::Union{AbstractQuasiVector,AbstractQuasiMatrix})
 
-Lazy adjoint (conjugate transposition) (also postfix `'`).
-Note that `adjoint` is applied recursively to elements.
-
-This operation is intended for linear algebra usage - for general data manipulation see
-[`permutedims`](@ref Base.permutedims).
+Return the lazy conjugate transpose of `A`. For matrices, the row and column
+axes are swapped. A vector becomes a one-row quasi-matrix with the vector axis
+as its column axis.
 
 # Examples
 ```jldoctest
-julia> A = [3+2im 9+2im; 8+7im  4+6im]
-2×2 Array{Complex{Int64},2}:
- 3+2im  9+2im
- 8+7im  4+6im
+julia> v = QuasiVector([1 + 2im, 3 + 4im], [0.0, 0.5]);
 
-julia> adjoint(A)
-2×2 QuasiAdjoint{Complex{Int64},Array{Complex{Int64},2}}:
- 3-2im  8-7im
- 9-2im  4-6im
+julia> v'[1, 0.5]
+3 - 4im
 ```
 """
 adjoint(A::AbstractQuasiVecOrMat) = QuasiAdjoint(A)
 
 """
-    transpose(A)
+    transpose(A::Union{AbstractQuasiVector,AbstractQuasiMatrix})
 
-Lazy transpose. Mutating the returned object should appropriately mutate `A`. Often,
-but not always, yields `QuasiTranspose(A)`, where `QuasiTranspose` is a lazy transpose wrapper. Note
-that this operation is recursive.
-
-This operation is intended for linear algebra usage - for general data manipulation see
-[`permutedims`](@ref Base.permutedims), which is non-recursive.
+Return the lazy transpose of `A` and transpose its entries recursively. For
+a matrix, the row and column axes are swapped. Use `permutedims(A, (2, 1))`
+to reorder a matrix's entries while preserving the values of those entries.
 
 # Examples
 ```jldoctest
-julia> A = [3+2im 9+2im; 8+7im  4+6im]
-2×2 Array{Complex{Int64},2}:
- 3+2im  9+2im
- 8+7im  4+6im
+julia> v = QuasiVector([1 + 2im, 3 + 4im], [0.0, 0.5]);
 
-julia> transpose(A)
-2×2 QuasiTranspose{Complex{Int64},Array{Complex{Int64},2}}:
- 3+2im  8+7im
- 9+2im  4+6im
+julia> transpose(v)[1, 0.5]
+3 + 4im
 ```
 """
 transpose(A::AbstractQuasiVecOrMat) = QuasiTranspose(A)

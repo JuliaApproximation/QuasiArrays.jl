@@ -4,10 +4,10 @@
 """
     QuasiKron(A, B, C...)
 
-is a lazy representation of a Kronecker product of the quasi-arrays A, B, C.... Unlike 
-standard kronecker product, we also kronecker the axes, using tuples.
+Represent a Kronecker product lazily. Each resulting axis is a product of
+the corresponding axes of the factors, so an index specifies a coordinate
+from each factor.
 """
-
 struct QuasiKron{T, N, Args<:Tuple} <: AbstractQuasiArray{T, N}
     args::Args
 end
