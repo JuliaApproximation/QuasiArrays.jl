@@ -56,6 +56,8 @@ using QuasiArrays, LinearAlgebra, Test
     @testset "Nonnumeric rows" begin
         labels = QuasiVector(["left", "right"], [-0.5, 1.5])
         row = permutedims(labels)
+        @test row isa QuasiArrays.ReshapedQuasiArray
+        @test parent(row) === labels
         @test axes(row) == (Base.OneTo(1), axes(labels, 1))
         @test Array(row) == ["left" "right"]
         @test reshape(labels, (1, 2)) == row
