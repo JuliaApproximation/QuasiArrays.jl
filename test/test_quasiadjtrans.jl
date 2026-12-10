@@ -2,8 +2,10 @@
 
 
 using QuasiArrays, Test, Base64, LinearAlgebra
-using QuasiArrays: MemoryLayout
-using LazyArrays: BroadcastLayout
+using QuasiArrays: MemoryLayout, LayoutVector
+using LazyArrays: BroadcastLayout, ApplyArray
+using FillArrays: Zeros, Fill
+using StaticArrays: SMatrix
 
 
 
@@ -271,5 +273,50 @@ using LazyArrays: BroadcastLayout
         @test transpose(BroadcastQuasiArray(exp, x))[1,0.5:0.5] == [exp(2)]
         @test exp.(axes(x,1)') isa BroadcastQuasiArray
         @test exp.(transpose(axes(x,1))) isa BroadcastQuasiArray
+    end
+
+    @testset "* with views sends through mul" begin
+        A = QuasiArray(randn(3,4), ([0,0.5,1.0], Base.OneTo(4)))
+        L = ApplyArray(*, randn(4,4), randn(4,4)) # a LayoutMatrix
+        lv = ApplyArray(*, randn(4,4), randn(4)) # a LayoutVector
+        L₂ = ApplyArray(*, randn(2,2), randn(2,2))
+        lv₂ = ApplyArray(*, randn(2,2), randn(2))
+        for At in (A', transpose(A))
+            v = view(At, :, 0.5) # a row of A
+            M = view(At, :, [0,1.0])
+            ṽ, M̃ = Vector(v), Matrix(M)
+            for a in (randn(3,4), L, L', transpose(L), Symmetric(L), Hermitian(L), view(L', 1:3, :), Diagonal(ṽ), Diagonal(lv),
+                      UpperTriangular(randn(4,4)), ṽ', transpose(ṽ), transpose(randn(ComplexF64,4)), lv', transpose(lv))
+                for b in (v, M)
+                    @test which(*, typeof.((a, b))).module == QuasiArrays
+                    @test a * b ≈ a * Array(b)
+                end
+            end
+            for a in (Fill(2.0,3,4), SMatrix{3,4}(randn(3,4)))
+                @test which(*, typeof.((a, v))).module == QuasiArrays
+                @test a * v ≈ a * ṽ
+            end
+            for b in (randn(2), lv₂, randn(2,3), M', L₂, L₂', transpose(L₂), Symmetric(L₂), Hermitian(L₂), view(L₂', 1:2, :),
+                      Diagonal(randn(2)), Diagonal(lv₂), UpperTriangular(randn(2,2)))
+                @test which(*, typeof.((M, b))).module == QuasiArrays
+                @test M * b ≈ M̃ * b
+            end
+            Sq, w = view(At, 1:3, [0,0.5,1.0]), view(At, 1:3, 0.5)
+            @test Sq * w ≈ Matrix(Sq) * Vector(w)
+            @test Sq * Sq ≈ Matrix(Sq)^2
+
+            @test Zeros(3,4) * v ≡ Zeros(3)
+            @test Zeros(3,4) * M ≡ Zeros(3,2)
+            @test M * Zeros(2) ≡ Zeros(4)
+            @test M * Zeros(2,3) ≡ Zeros(4,3)
+            @test Zeros(4)' * M ≡ Zeros(2)'
+            @test transpose(Zeros(4)) * M ≡ transpose(Zeros(2))
+            Mcol = view(At, :, [0.5]) # a single column
+            @test Mcol * Zeros(3)' ≡ Mcol * transpose(Zeros(3)) ≡ Zeros(4,3)
+
+            # methods that are only reachable via disambiguation
+            @test invoke(*, Tuple{Adjoint{<:Any,<:LayoutVector}, typeof(v)}, lv', v) ≈ Vector(lv)' * ṽ
+            @test invoke(*, Tuple{Transpose{Float64,<:LayoutVector}, typeof(v)}, transpose(lv), v) ≈ transpose(Vector(lv)) * ṽ
+        end
     end
 end
