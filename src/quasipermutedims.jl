@@ -62,24 +62,10 @@ end
 end
 
 @inline genperm(I::NTuple{N,Any}, perm::Dims{N}) where {N} = ntuple(d -> I[perm[d]], Val(N))
-@inline genperm(I, perm::AbstractVector{Int}) = genperm(I, (perm...,))
-
-# function permutedims(A::AbstractQuasiArray, perm)
-#     dest = similar(A, genperm(axes(A), perm))
-#     permutedims!(dest, A, perm)
-# end
 
 permutedims(A::AbstractQuasiMatrix) = PermutedDimsQuasiArray(A, (2,1))
 permutedims(v::AbstractQuasiVector{<:Real}) = v'
 permutedims(v::AbstractQuasiVector{<:Number}) = transpose(v)
-# permutedims(v::AbstractQuasiVector) = reshape(v, (1, length(v)))
-
-# function Base.showarg(io::IO, A::PermutedDimsQuasiArray{T,N,perm}, toplevel) where {T,N,perm}
-#     print(io, "PermutedDimsQuasiArray(")
-#     Base.showarg(io, parent(A), false)
-#     print(io, ", ", perm, ')')
-#     toplevel && print(io, " with eltype ", eltype(A))
-# end
 
 
 ## diagonal special case

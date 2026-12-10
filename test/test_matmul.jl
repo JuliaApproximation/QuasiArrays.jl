@@ -43,3 +43,35 @@ import QuasiArrays: apply
         @test transpose(c)c ≈ transpose(c.parent)*c.parent
     end
 end
+
+@testset "QuasiDiagonal operations" begin
+    ax = [1, 3, 5]
+    d = QuasiVector([2.0, 3.0, 5.0], ax)
+    D = QuasiDiagonal(d)
+    @test size(D, 1) == size(D, 2) == 3
+    @test size(D, 3) == 1
+    @test_throws ArgumentError size(D, 0)
+    @test tr(D) == 10
+    @test factorize(D) === D
+
+    z = [1 + 2im, -3im, 4 - im]
+    Z = QuasiDiagonal(QuasiVector(z, ax))
+    @test parent(adjoint(Z)) == QuasiVector(conj.(z), ax)
+    @test parent(real(Z)) == QuasiVector(real.(z), ax)
+    @test parent(imag(Z)) == QuasiVector(imag.(z), ax)
+    @test iszero(QuasiDiagonal(QuasiVector(zeros(3), ax)))
+    @test isone(QuasiDiagonal(QuasiVector(ones(3), ax)))
+
+    dest = similar(D, Float32)
+    @test copyto!(dest, D) === dest
+    @test dest == D
+    @test eltype(dest) === Float32
+    @test_throws ArgumentError D[1, 3] = 1
+    D[1, 3] = 0
+    D[3, 3] = 7
+    @test d[3] == 7
+
+    blocks = QuasiDiagonal(QuasiVector([ones(2, 1), ones(1, 3)], [1, 3]))
+    @test blocks[1, 3] == zeros(2, 3)
+    @test blocks[3, 1] == zeros(1, 1)
+end

@@ -3,6 +3,24 @@
 using QuasiArrays, Test
 
 @testset "arrayops" begin
+    @testset "Equality with missing entries" begin
+        ax = 0:0.5:1
+        x = QuasiVector([missing, 2, 3], ax)
+        @test ismissing(x == QuasiVector([missing, 2, 3], ax))
+        @test (x == QuasiVector([missing, 2, 4], ax)) === false
+        @test (x == QuasiVector([missing, 2, 3], 1:3)) === false
+    end
+
+    @testset "isapprox with nonfinite entries" begin
+        ax = 0:0.5:1
+        x = QuasiVector([Inf, NaN, 2.0], ax)
+        y = QuasiVector([Inf, NaN, 2.001], ax)
+        @test isapprox(x, y; atol=0.01, nans=true)
+        @test !isapprox(x, y; atol=0.01)
+        @test !isapprox(x, y; atol=0.0001, nans=true)
+        @test !isapprox(x, QuasiVector([-Inf, NaN, 2.0], ax); nans=true)
+    end
+
     @testset "basics" begin
         @test length(QuasiVector([1, 2, 3],0:0.5:1)) == 3
         @test count(!iszero, QuasiVector([1, 2, 3],0:0.5:1)) == 3
