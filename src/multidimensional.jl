@@ -410,6 +410,7 @@ end
 # In simple cases, we know that we don't need to use axes(A). Optimize those
 # until Julia gets smart enough to elide the call on its own:
 @inline to_indices(A::AbstractQuasiArray, I::Tuple{Vararg{Union{Any, QuasiCartesianIndex}}}) = to_indices(A, axes(A), I)
+to_indices(::AbstractQuasiArray{<:Any,0}, I::Tuple{}) = I
 to_indices(A::AbstractQuasiArray, I::Tuple{Any}) = (@_inline_meta; to_indices(A, axes(A), I))
 # But some index types require more context spanning multiple indices
 # QuasiCartesianIndexes are simple; they just splat out

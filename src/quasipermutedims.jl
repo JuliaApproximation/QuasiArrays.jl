@@ -49,6 +49,12 @@ Base.axes(A::PermutedDimsQuasiArray{T,N,perm}) where {T,N,perm} = genperm(axes(p
 
 Base.similar(A::PermutedDimsQuasiArray, T::Type, dims::Base.Dims) = similar(parent(A), T, dims)
 
+function copy(A::PermutedDimsQuasiArray{T,0}) where T
+    dest = QuasiArray{T,0}(undef, ())
+    dest[] = A[]
+    dest
+end
+
 
 @inline function _getindex(::Type{IND}, A::PermutedDimsQuasiArray{T,N,perm,iperm}, I::IND) where {T,N,perm,iperm,IND}
     @boundscheck checkbounds(A, I...)
@@ -63,9 +69,24 @@ end
 
 @inline genperm(I::NTuple{N,Any}, perm::Dims{N}) where {N} = ntuple(d -> I[perm[d]], Val(N))
 
+"""
+    permutedims(A::AbstractQuasiArray, perm)
+
+Copy `A` with its axes and entries reordered according to `perm`.
+"""
+permutedims(A::AbstractQuasiArray, perm) = copy(PermutedDimsQuasiArray(A, perm))
+
 permutedims(A::AbstractQuasiMatrix) = PermutedDimsQuasiArray(A, (2,1))
 permutedims(v::AbstractQuasiVector{<:Real}) = v'
 permutedims(v::AbstractQuasiVector{<:Number}) = transpose(v)
+
+"""
+    permutedims(v::AbstractQuasiVector)
+
+Reshape `v` into a one-row quasi-matrix whose column axis is the axis of `v`.
+The result shares storage with `v` and leaves its entries unchanged.
+"""
+permutedims(v::AbstractQuasiVector) = reshape(v, (1, length(v)))
 
 
 ## diagonal special case

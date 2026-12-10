@@ -28,3 +28,28 @@ reshape_layout(lay, a, dims...) = error("overload reshape_layout(::$(typeof(lay)
 will reshape a quasi-vector defined on a rectangle to a quasi-matrix.
 """
 reshape(a::AbstractQuasiArray, dims...) = reshape_layout(MemoryLayout(a), a, dims...)
+
+struct ReshapedQuasiRow{T,V<:AbstractQuasiVector{T}} <: AbstractQuasiMatrix{T}
+    parent::V
+end
+
+function reshape_layout(_, v::AbstractQuasiVector, dims::Dims{2})
+    rowdims = (1, length(v))
+    dims == rowdims || throw(DimensionMismatch("expected row dimensions $rowdims, got $dims"))
+    ReshapedQuasiRow(v)
+end
+
+parent(A::ReshapedQuasiRow) = A.parent
+axes(A::ReshapedQuasiRow) = (OneTo(1), axes(parent(A), 1))
+dataids(A::ReshapedQuasiRow) = dataids(parent(A))
+
+@propagate_inbounds function _getindex(::Type{IND}, A::ReshapedQuasiRow, I::IND) where IND
+    @boundscheck checkbounds(A, I...)
+    @inbounds parent(A)[I[2]]
+end
+
+@propagate_inbounds function _setindex!(::Type{IND}, A::ReshapedQuasiRow, value, I::IND) where IND
+    @boundscheck checkbounds(A, I...)
+    @inbounds parent(A)[I[2]] = value
+    A
+end
