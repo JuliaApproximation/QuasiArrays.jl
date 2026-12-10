@@ -3,9 +3,9 @@ A package for representing quasi-arrays
 
 [![Build Status](https://github.com/JuliaApproximation/QuasiArrays.jl/workflows/CI/badge.svg)](https://github.com/JuliaApproximation/QuasiArrays.jl/actions)
 [![codecov](https://codecov.io/gh/JuliaApproximation/QuasiArrays.jl/branch/master/graph/badge.svg)](https://codecov.io/gh/JuliaApproximation/QuasiArrays.jl)
+[![docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://JuliaApproximation.github.io/QuasiArrays.jl/dev)
 
-Start with the [user guide](docs/src/index.md) or browse the [API reference](docs/src/reference.md).
-See [building the documentation](docs/README.md) for a local HTML build.
+Start with the [user guide](https://JuliaApproximation.github.io/QuasiArrays.jl/dev) or browse the [API reference](https://JuliaApproximation.github.io/QuasiArrays.jl/dev/reference/).
 
 A _quasi-array_ is an array with non-classical indexing, including possibly
 continuous indexing. This package implements quasi-arrays. For example, we
