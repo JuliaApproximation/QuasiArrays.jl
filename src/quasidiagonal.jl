@@ -136,27 +136,6 @@ isdiag(D::QuasiDiagonal) = all(isdiag, D.diag)
 isdiag(D::QuasiDiagonal{<:Number}) = true
 istriu(D::QuasiDiagonal) = true
 istril(D::QuasiDiagonal) = true
-function triu!(D::QuasiDiagonal,k::Integer=0)
-    n = size(D,1)
-    if !(-n + 1 <= k <= n + 1)
-        throw(ArgumentError(string("the requested diagonal, $k, must be at least ",
-            "$(-n + 1) and at most $(n + 1) in an $n-by-$n matrix")))
-    elseif k > 0
-        fill!(D.diag,0)
-    end
-    return D
-end
-
-function tril!(D::QuasiDiagonal,k::Integer=0)
-    n = size(D,1)
-    if !(-n - 1 <= k <= n - 1)
-        throw(ArgumentError(string("the requested diagonal, $k, must be at least ",
-            "$(-n - 1) and at most $(n - 1) in an $n-by-$n matrix")))
-    elseif k < 0
-        fill!(D.diag,0)
-    end
-    return D
-end
 
 (==)(Da::QuasiDiagonal, Db::QuasiDiagonal) = Da.diag == Db.diag
 (-)(A::QuasiDiagonal) = QuasiDiagonal(-A.diag)

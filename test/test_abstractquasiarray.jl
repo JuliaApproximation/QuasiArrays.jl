@@ -22,6 +22,17 @@ import QuasiArrays: QuasiCartesianIndex
         @test Matrix(M) == convert(AbstractMatrix, M) == Matrix{Float64}(M) ==
                 convert(AbstractMatrix{Float64}, M) == parent(M)
         @test QuasiMatrix(M) == M
+        @test AbstractArray{Float32}(A) == Float32.(parent(A))
+        @test AbstractVector(v) == convert(Vector, v) == parent(v)
+        @test AbstractVector{Float32}(v) == Float32.(parent(v))
+        @test AbstractMatrix(M) == convert(Matrix, M) == parent(M)
+        @test AbstractMatrix{Float32}(M) == Float32.(convert(Matrix, M))
+
+        @test parent(QuasiArray{Int}(parent(v), v.axes)) === parent(v)
+        v32 = QuasiArray{Float32}(parent(v), v.axes...)
+        @test axes(v32) == axes(v)
+        @test parent(v32) == Float32.(parent(v))
+        @test eltype(v32) === Float32
     end
 
     @testset "QuasiArray basics" begin
@@ -30,6 +41,16 @@ import QuasiArrays: QuasiCartesianIndex
         @test axes(A) == (Inclusion(range(0;stop=1,length=5)), Base.OneTo(4), Inclusion([2,3,6]))
         @test A[0.25,2,6] == A.parent[2,2,3]
         @test_throws BoundsError A[0.1,2,6]
+    end
+
+    @testset "Assigned entries" begin
+        axis = [0.25, 1.5]
+        v = QuasiVector{String}(Vector{String}(undef, 2), axis)
+        @test !isassigned(v, 0.25)
+        v[0.25] = "value"
+        @test isassigned(v, 0.25)
+        @test !isassigned(v, 1.5)
+        @test !isassigned(v, 2.0)
     end
 
     @testset "first" begin
