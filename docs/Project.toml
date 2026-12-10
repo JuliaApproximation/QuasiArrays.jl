@@ -4,7 +4,7 @@ IntervalSets = "8197267c-284f-5f27-9208-e0e47529a953"
 QuasiArrays = "c4ea9172-b204-11e9-377d-29865faadc5c"
 
 [sources]
-QuasiArrays = {path = "/Users/solver/Projects/QuasiArrays.jl"}
+QuasiArrays = {path = ".."}
 
 [compat]
 Documenter = "1"
