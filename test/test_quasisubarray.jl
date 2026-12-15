@@ -12,6 +12,18 @@ using QuasiArrays, Base64, Test
         @test (@views A[:, 3])[-0.5] == 1
     end
 
+    @testset "Successive row and column restrictions" begin
+        A = QuasiMatrix(reshape(1:12, 4, 3), [0.0, 0.5, 1.0, 1.5], Base.OneTo(3))
+        rows = Inclusion([0.5, 1.0])
+        cols = 2:3
+        cols_first = view(view(A, :, cols), rows, :)
+        rows_first = view(view(A, rows, :), :, cols)
+        @test axes(cols_first) == axes(rows_first) == axes(view(A, rows, cols))
+        @test axes(cols_first, 1) == rows
+        @test cols_first[0.5, 1] == A[0.5, 2]
+        @test_throws BoundsError cols_first[0.0, 1]
+    end
+
     @testset "basics" begin
         A = QuasiArray(reshape(1:60, 5,4,3), (range(0;stop=1,length=5), Base.OneTo(4), [2,3,6]))
         sA = view(A, 0.25:0.25, 1:4, :)

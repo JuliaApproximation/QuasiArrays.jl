@@ -1,5 +1,7 @@
-using QuasiArrays, LinearAlgebra, Test
+using QuasiArrays, LinearAlgebra, IntervalSets, Test
 import QuasiArrays: QuasiCartesianIndex
+import DomainSets: Ball, UnionDomain, UnitDisk
+import StaticArrays: SVector
 
 @testset "AbstractQuasiArray" begin
     A = QuasiArray(rand(5,4,3), (range(0;stop=1,length=5), Base.OneTo(4), [2,3,6]))
@@ -77,6 +79,24 @@ import QuasiArrays: QuasiCartesianIndex
         @test axis ⊆ [-0.5, 0.0, 1.5]
         @test Base.checkindex(Bool, axis, :)
         @test Base.checkindex(Bool, axis, Inclusion([1.5]))
+        @test !Base.checkindex(Bool, axis, Inclusion([0.0, 1.5]))
+        @test_throws BoundsError axis[Inclusion([0.0, 1.5])]
+        @test_throws BoundsError axis[Inclusion(0..1)]
+        restricted = Inclusion{Float64}(0:4)[Inclusion(1:2)]
+        @test restricted == Inclusion(1:2)
+        @test restricted[1] === 1.0
+        joined = union(Inclusion(-1..0), Inclusion(0..1))
+        @test joined[Inclusion(-1..0)] == Inclusion(-1..0)
+        @test joined[Inclusion(-0.5..0.5)] == Inclusion(-0.5..0.5)
+        separated = union(Inclusion(-1..0), Inclusion(1..2))
+        @test_throws BoundsError separated[Inclusion(0..1)]
+        disk = UnitDisk()
+        other = Ball(1.0, SVector(3.0, 0.0))
+        far = Ball(1.0, SVector(6.0, 0.0))
+        disks = Inclusion(UnionDomain(disk, other, far))
+        @test disks[Inclusion(disk)] == Inclusion(disk)
+        @test disks[Inclusion(UnionDomain(disk, far))] == Inclusion(UnionDomain(disk, far))
+        @test_throws BoundsError Inclusion(UnionDomain(disk, other))[Inclusion(far)]
         @test Inclusion(Base.Slice(3:4)) == Inclusion(3:4)
         @test Inclusion{Float32}(Base.Slice(3:4))[3.0f0] === 3.0f0
 

@@ -134,7 +134,7 @@ cardinality(S::Inclusion) = cardinality(S.domain)
 measure(x) = cardinality(x) # TODO: Inclusion(0:0.5:1) should have 
 getindex(S::Inclusion{T}, i::T) where T = (@_inline_meta; @boundscheck checkbounds(S, i); convert(T,i))
 getindex(S::Inclusion{T}, i::AbstractArray{T}) where T = (@_inline_meta; @boundscheck checkbounds(S, i); convert(AbstractArray{T},i))
-getindex(S::Inclusion, i::Inclusion) = (@_inline_meta; @boundscheck checkbounds(S, i); copy(S))
+getindex(S::Inclusion{T}, i::Inclusion) where T = (@_inline_meta; @boundscheck checkbounds(S, i); Inclusion{T}(i))
 getindex(S::Inclusion, ::Colon) = copy(S)
 Base.unsafe_getindex(S::Inclusion{T}, x) where T = convert(T, x)::T
 show(io::IO, r::Inclusion) = summary(io, r)
@@ -156,7 +156,21 @@ checkindex(::Type{Bool}, inds::Inclusion, i) = i ⊆ inds
 checkindex(::Type{Bool}, inds::Inclusion{T}, i::T) where T<:AbstractArray = i ∈ inds
 checkindex(::Type{Bool}, inds::Inclusion, i::AbstractArray) = i ⊆ inds
 checkindex(::Type{Bool}, inds::Inclusion, ::Colon) = true
-checkindex(::Type{Bool}, inds::Inclusion, ::Inclusion) = true
+checkindex(::Type{Bool}, inds::Inclusion, i::Inclusion) = _issubdomain(i.domain, inds.domain)
+
+function _issubdomain(i, d)
+    i === d && return true
+    DomainSets.issubset_domain(i, d) && return true
+    if i isa UnionDomain
+        return all(part -> _issubdomain(part, d), DomainSets.components(i))
+    end
+    i isa Domain && d isa Domain || return false
+    if d isa UnionDomain && any(part -> _issubdomain(i, part), DomainSets.components(d))
+        return true
+    end
+    # A connected selector can span several touching components of a union.
+    return intersect(i, d) == i
+end
 
 function __checkindex(::Type{Bool}, inds::Inclusion, I::AbstractArray)
     @_inline_meta
