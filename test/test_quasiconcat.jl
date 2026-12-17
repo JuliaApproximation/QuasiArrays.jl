@@ -8,6 +8,9 @@ import QuasiArrays: ApplyQuasiMatrix, UnionVcat, cardinality
         @test B isa ApplyQuasiMatrix{Float64,typeof(hcat)}
         @test axes(B) == (axes(A,1), Base.OneTo(4))
         @test B[0.0,1] == B[0.0,3] == A[0.0,1]
+        rows = [0.5, 0.0]
+        sample_rows(A, rows) = A[rows, :]
+        @test @inferred(sample_rows(B, rows)) == B[rows, 1:4]
         @test B == B
         @test B ≠ A
         @test B ≠ [A A A]

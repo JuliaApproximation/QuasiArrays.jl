@@ -7,6 +7,10 @@ ApplyStyle(::typeof(hcat), ::Type{<:AbstractQuasiArray}...) = LazyQuasiArrayAppl
 
 axes(f::ApplyQuasiMatrix{<:Any,typeof(hcat)}) = (axes(f.args[1],1), oneto(sum(size.(f.args,2))))
 
+# Normalize the slice before entering the generic getindex method to avoid recursive inference.
+@propagate_inbounds getindex(A::ApplyQuasiMatrix{<:Any,typeof(hcat)}, rows::AbstractVector, cols::Colon) =
+    getindex(A, to_indices(A, (rows, cols))...)
+
 _vecormat_getindex(A::AbstractQuasiMatrix,k,ξ) = A[k,ξ]
 _vecormat_getindex(A::AbstractQuasiVector,k,ξ) = A[k]
 @inline LazyArrays._view_hcat(a::AbstractQuasiVector, kr, jr::Colon) = view(a, kr)
